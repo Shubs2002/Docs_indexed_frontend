@@ -18,6 +18,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import CheckIcon from '@mui/icons-material/Check'
 import DeleteIcon from '@mui/icons-material/Delete'
+import { getApiUrl } from './config'
 import './App.css'
 
 interface SearchResult {
@@ -142,12 +143,12 @@ function App() {
     
     try {
       // Fetch full document details
-      const allDocs = await fetch('/api/documents').then(r => r.json())
+      const allDocs = await fetch(getApiUrl('/api/documents')).then(r => r.json())
       const doc = allDocs.documents.find((d: any) => d.id === docId)
       
       if (doc) {
         // Get the full document with content from search results or fetch separately
-        const searchRes = await fetch(`/api/search?q=${encodeURIComponent(getFileName(doc.filename))}`)
+        const searchRes = await fetch(getApiUrl(`/api/search?q=${encodeURIComponent(getFileName(doc.filename))}`))
         const searchData = await searchRes.json()
         const fullDoc = searchData.results.find((r: any) => r.id === docId)
         
@@ -197,7 +198,7 @@ function App() {
     }
 
     try {
-      const res = await fetch(`/api/documents/${docId}`, {
+      const res = await fetch(getApiUrl(`/api/documents/${docId}`), {
         method: 'DELETE'
       })
       const data = await res.json()
@@ -222,7 +223,7 @@ function App() {
     }
 
     try {
-      const res = await fetch('/api/documents', {
+      const res = await fetch(getApiUrl('/api/documents'), {
         method: 'DELETE'
       })
       const data = await res.json()
@@ -259,16 +260,16 @@ function App() {
 
   const loadData = async () => {
     try {
-      const healthRes = await fetch('/api/health')
+      const healthRes = await fetch(getApiUrl('/api/health'))
       const healthData = await healthRes.json()
       setBackendStatus(`${healthData.documentsIndexed} documents indexed`)
       
-      const statsRes = await fetch('/api/stats')
+      const statsRes = await fetch(getApiUrl('/api/stats'))
       const statsData = await statsRes.json()
       setStats(statsData)
       
       // Load actual documents list
-      const docsRes = await fetch('/api/documents')
+      const docsRes = await fetch(getApiUrl('/api/documents'))
       const docsData = await docsRes.json()
       setDocuments(docsData.documents || [])
     } catch (error) {
@@ -281,7 +282,7 @@ function App() {
   const handleIndex = async () => {
     setIndexing(true)
     try {
-      const res = await fetch('/api/index', { method: 'POST' })
+      const res = await fetch(getApiUrl('/api/index'), { method: 'POST' })
       
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`)
@@ -295,7 +296,7 @@ function App() {
         // Poll for updates every 3 seconds
         const pollInterval = setInterval(async () => {
           try {
-            const statsRes = await fetch('/api/stats')
+            const statsRes = await fetch(getApiUrl('/api/stats'))
             const statsData = await statsRes.json()
             
             if (statsData.totalDocuments > 0) {
@@ -366,7 +367,7 @@ function App() {
         const formData = new FormData()
         formData.append('files', file)
 
-        const res = await fetch('/api/upload', {
+        const res = await fetch(getApiUrl('/api/upload'), {
           method: 'POST',
           body: formData
         })
@@ -406,7 +407,7 @@ function App() {
 
     setLoading(true)
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
+      const res = await fetch(getApiUrl(`/api/search?q=${encodeURIComponent(query)}`))
       const data = await res.json()
       setResults(data.results)
     } catch (error) {
